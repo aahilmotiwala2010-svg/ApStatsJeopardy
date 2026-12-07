@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Statistics Unit 1 Review</title>
+<style>
+:root{--bg:#0a1024;--panel:#141b3d;--accent:#f5c542;--accent2:#4cc9f0;--good:#3ddc97;--bad:#ff5c7a;--text:#f5f7ff;--muted:#9aa3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(ellipse at top,#1a2350,#0a1024);color:var(--text);min-height:100vh}
+.wrap{max-width:1200px;margin:0 auto;padding:20px}
+h1{text-align:center;color:var(--accent);letter-spacing:2px;margin:0 0 8px}
+.sub{text-align:center;color:var(--muted);margin-bottom:20px}
+.card{background:var(--panel);border:1px solid #2a3360;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.btn{background:linear-gradient(135deg,var(--accent),#e0a820);color:#1a1200;border:none;padding:12px 22px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px;transition:.15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(245,197,66,.4)}
+.btn.secondary{background:#2a3360;color:var(--text)}
+.btn.danger{background:var(--bad);color:#fff}
+.input{background:#0d1330;border:1px solid #2a3360;color:var(--text);padding:10px 14px;border-radius:8px;font-size:15px;width:100%}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+.team{background:#0d1330;border:2px solid #2a3360;border-radius:10px;padding:12px;text-align:center}
+.team.active{border-color:var(--accent);box-shadow:0 0 12px rgba(245,197,66,.5)}
+.team .name{font-weight:700;color:var(--accent2)}
+.team .score{font-size:26px;font-weight:800;margin-top:4px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.colhead{background:linear-gradient(135deg,#2a3360,#1a2350);padding:12px;border-radius:10px;text-align:center;font-weight:800;color:var(--accent);font-size:13px;min-height:60px;display:flex;align-items:center;justify-content:center}
+.cell{background:linear-gradient(135deg,#1f2a5a,#141b3d);border:1px solid #2a3360;border-radius:10px;padding:18px;text-align:center;font-size:22px;font-weight:800;color:var(--accent);cursor:pointer;transition:.15s;min-height:70px;display:flex;align-items:center;justify-content:center}
+.cell:hover{background:linear-gradient(135deg,#2a3360,#1f2a5a);transform:scale(1.03)}
+.cell.used{background:#0d1330;color:#3a4266;cursor:not-allowed;transform:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.show{display:flex}
+.modalbox{background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:24px;max-width:720px;width:100%;max-height:90vh;overflow:auto}
+.qtext{font-size:18px;line-height:1.5;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{background:#0d1330;border:1px solid #2a3360;padding:12px 16px;border-radius:8px;cursor:pointer;transition:.15s}
+.opt:hover{border-color:var(--accent2);background:#1a2350}
+.opt.correct{background:#1a4a33;border-color:var(--good)}
+.opt.wrong{background:#4a1a26;border-color:var(--bad)}
+.tfrow{display:flex;gap:10px;margin-top:8px}
+.imgbox{background:#0d1330;border:1px solid #2a3360;border-radius:8px;padding:14px;margin:12px 0;text-align:center}
+.imgbox table th,.imgbox table td{padding:6px 10px;border:1px solid #2a3360}
+.answer{background:#0d1330;border-left:4px solid var(--good);padding:14px;border-radius:8px;margin-top:14px;display:none}
+.answer.show{display:block}
+.coinwrap{text-align:center;padding:20px}
+.coinanim{width:120px;height:120px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#f5c542,#e0a820);display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900;color:#1a1200;box-shadow:0 8px 24px rgba(245,197,66,.5)}
+.coinanim.flip{animation:flipcoin 1.2s ease-in-out}
+@keyframes flipcoin{0%{transform:rotateY(0)}50%{transform:rotateY(900deg) scale(1.1)}100%{transform:rotateY(1800deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AP STATISTICS: UNIT 1 REVIEW</h1>
+  <div class="sub">Exploring One-Variable Data Jeopardy Game</div>
+  <div class="sub" style="color:var(--accent);margin-top:4px">By: Aahil, Vasisht, Harshan, Safal</div>
+
+  <div id="setup" class="card">
+    <h2 style="color:var(--accent2);margin-top:0">Game Setup</h2>
+    <label>Number of teams:</label>
+    <input id="teamCount" class="input" type="number" min="2" max="6" value="2" style="max-width:120px;margin:8px 0 12px">
+    <div id="teamNames"></div>
+    <button class="btn" onclick="startGame()">Start Game</button>
+  </div>
+
+  <div id="game" style="display:none">
+    <div class="teams" id="teams"></div>
+    <div class="board" id="board"></div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn secondary" onclick="resetGame()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <div id="qcontent"></div>
+  </div>
+</div>
+
+<div class="modal" id="coinmodal">
+  <div class="modalbox" style="text-align:center">
+    <h2 style="color:var(--accent)">DOUBLE OR NOTHING</h2>
+    <p>Pick Heads or Tails. The coin flips after you answer.</p>
+    <div class="coinwrap"><div class="coinanim" id="coinanim">H</div></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:16px">
+      <button class="btn" onclick="chooseSide('H')">Heads</button>
+      <button class="btn" onclick="chooseSide('T')">Tails</button>
+      <button class="btn secondary" onclick="declineDouble()">No Thanks</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = ["Categorical Data","Graphical Displays","Center and Shape","Spread and Outliers"];
+const VALUES = [100,200,300,400,500];
+
+const Q = {
+"Categorical Data":{
+100:{type:"mcq",q:"Which of the following variables collected from a survey of high school students is categorical?",opts:["Height in centimeters","Number of AP courses taken","Primary mode of transportation to school (bus, car, walk, bike)","Minutes spent studying each night"],ans:2,exp:"Primary mode of transportation places students into distinct categories or labels rather than measuring a numerical quantity."},
+200:{type:"tf",q:"True or False: When comparing two groups with very different sample sizes, a relative frequency table is generally preferred over a frequency table.",ans:"True",exp:"A frequency table shows raw counts, which can be misleading when comparing groups of unequal sizes. A relative frequency table converts counts into proportions or percentages, allowing a direct, standardized comparison across groups."},
+300:{type:"mcq",q:"What conclusion is best supported by this segmented bar chart of student lunch preferences across grade levels?",img:"segbar",opts:["Each grade level has the exact same number of students.","There is no association between grade level and preferred lunch option.","Hot meals are chosen by 50 students in each grade level.","Grade level and lunch option are strongly associated because all bars reach 100%."],ans:1,exp:"Because the conditional distributions (50% Hot, 30% Cold, 20% Salad) are identical across all three grade levels, knowing a student's grade gives no information about their lunch preference, indicating no association."},
+400:{type:"mcq",q:"What is the conditional relative frequency that a resident owns a pet, given that the resident lives in an apartment?",img:"pettable",opts:["0.18","0.30","0.43","0.60"],ans:1,exp:"Divide apartment pet owners (36) by total apartment residents (120): 36 / 120 = 0.30."},
+500:{type:"frq",q:"Does this mosaic plot provide evidence of an association between shift schedule and coffee consumption? Justify your answer, and state one piece of information visible in this mosaic plot that would not be visible in a standard segmented bar chart.",img:"mosaic",ans:"Yes, an association exists because the conditional proportions differ (65% of Night Shift workers drink coffee compared to 55% of Day Shift workers). Additionally, the mosaic plot shows that more workers are on the Day Shift (n = 150) than the Night Shift (n = 100) via the wider column.",exp:"An association exists whenever conditional relative frequencies change across categories. Unlike standard segmented bar charts that make all bars equal width, mosaic plots scale column widths proportionally to group sample sizes."}
+},
+"Graphical Displays":{
+100:{type:"mcq",q:"Which graphical display is best suited for showing every individual numerical value in a small dataset (n = 16) organized by place value?",opts:["Histogram","Stemplot","Boxplot","Mosaic plot"],ans:1,exp:"A stemplot separates each data value into a stem and a leaf, preserving individual values while displaying the distribution's shape."},
+200:{type:"tf",q:"True or False: In a histogram, changing the bin width can alter the apparent shape of the distribution and hide or create peaks.",ans:"True",exp:"Wide bins can merge distinct clusters into one mode, while narrow bins can create artificial gaps and spikes."},
+300:{type:"mcq",q:"What is the shape of the distribution of free throws made out of 10 attempts shown in this dotplot?",img:"dotplot",opts:["Skewed to the left","Skewed to the right","Approximately symmetric","Uniform"],ans:0,exp:"Most players scored near the high end (7 to 10) with a tail of lower scores stretching to the left, making the distribution skewed to the left."},
+400:{type:"mcq",q:"What proportion of online orders took at least 40 minutes to deliver?",img:"hist",opts:["0.125","0.200","0.300","0.500"],ans:1,exp:"Total orders = 12 + 28 + 24 + 10 + 6 = 80. Orders taking at least 40 minutes fall in [40, 50) and [50, 60), which is 10 + 6 = 16 orders. 16 / 80 = 0.200."},
+500:{type:"frq",q:"Describe the distribution of resting heart rates for these 19 athletes in context, addressing shape, center, spread, and any unusual features.",img:"stemplot",ans:"The distribution of resting heart rates is roughly unimodal and slightly right-skewed, with a median of 60 bpm, a range of 38 bpm (from 48 to 86 bpm), and a gap between 72 and 86 bpm making 86 bpm a potential high outlier.",exp:"Full credit requires addressing shape, center (median = 60 bpm), spread (range = 38 bpm or IQR = 13 bpm), and unusual features (gap/outlier at 86 bpm) in context."}
+},
+"Center and Shape":{
+100:{type:"mcq",q:"Which measure of center is resistant to extreme outliers?",opts:["Mean","Median","Standard deviation","Range"],ans:1,exp:"The median depends only on the middle position(s) of an ordered list, so extreme values at either end do not pull it upward or downward."},
+200:{type:"tf",q:"True or False: In a strongly left-skewed distribution of exam scores, the mean is typically greater than the median.",ans:"False",exp:"Left skewness pulls the non-resistant mean downward toward the lower tail while the median stays higher, so the mean is typically less than the median."},
+300:{type:"mcq",q:"A set of 6 quiz scores has a mean of 82. When a 7th score is added, the new mean becomes 84. What is the value of the 7th score?",opts:["84","86","94","96"],ans:3,exp:"Sum of the first 6 scores = 6 * 82 = 492. New total sum = 7 * 84 = 588. Subtracting gives the 7th score: 588 - 492 = 96."},
+400:{type:"mcq",q:"At a mid-sized company, the mean annual salary is $95,000 while the median annual salary is $54,000. Which explanation best accounts for this difference?",opts:["Most employees earn around $95,000 with a few part-timers earning less.","The distribution of salaries is symmetric with no outliers.","A few executives earn extremely high salaries, skewing the distribution right and pulling the mean upward.","The median is sensitive to extreme values, lowering it to $54,000."],ans:2,exp:"A mean much higher than the median indicates right skewness caused by high executive salaries, while the median remains resistant."},
+500:{type:"frq",q:"Based on these summary statistics for daily customer spending, identify the most likely shape of the distribution and explain which measure of center better represents a typical customer's spending.",img:"spending",ans:"The distribution is skewed to the right because the mean ($8.40) is noticeably greater than the median ($6.25) and the maximum ($42.00) is far above the median. The median ($6.25) better represents typical spending.",exp:"Mean > median signals right skewness. For skewed distributions, the median is preferred over the mean because it is resistant to extreme values."}
+},
+"Spread and Outliers":{
+100:{type:"mcq",q:"What does the interquartile range (IQR) represent?",opts:["The distance between the largest and smallest values","The typical distance of observations from the mean","The range of the middle 50% of ordered observations","Half the distance between Q1 and Q3"],ans:2,exp:"IQR = Q3 - Q1, which spans from the 25th percentile to the 75th percentile (the middle 50% of observations)."},
+200:{type:"tf",q:"True or False: Adding 10 points to every observation in a dataset increases the mean by 10 points and increases the standard deviation by 10 points.",ans:"False",exp:"Adding a constant shifts the center upward by 10, but the distances between observations do not change, so spread (standard deviation and IQR) remains unchanged."},
+300:{type:"mcq",q:"Using the 1.5 * IQR rule on this five-number summary of laptop battery life, what is the upper fence and is the maximum value of 14.0 hours an outlier?",img:"battery",opts:["Upper fence = 12.0; Yes, 14.0 is an outlier","Upper fence = 13.25; Yes, 14.0 is an outlier","Upper fence = 13.25; No, 14.0 is not an outlier","Upper fence = 14.25; No, 14.0 is not an outlier"],ans:1,exp:"IQR = 9.5 - 7.0 = 2.5. Upper fence = Q3 + 1.5(IQR) = 9.5 + 3.75 = 13.25 hours. Since 14.0 > 13.25, it is an outlier."},
+400:{type:"mcq",q:"Which statement accurately compares the commute time distributions for Route A and Route B shown in these parallel boxplots?",img:"boxplot",opts:["Route B has a higher median commute time than Route A.","Route A has a larger interquartile range than Route B.","Both routes have the same median commute time, but Route B has greater variability.","Route A is strongly right-skewed while Route B is symmetric."],ans:2,exp:"Both routes have a median of 25 minutes, but Route B has a larger IQR (38 - 18 = 20 min vs. 30 - 20 = 10 min) and larger overall range."},
+500:{type:"frq",q:"Using the 1.5 * IQR rule, determine whether any reaction times in this sample are outliers. Then state whether the mean and standard deviation or the median and IQR would better summarize this distribution, and justify your choice.",img:"reaction",ans:"295 ms is a high outlier (upper fence = 257.5 ms; lower fence = 193.5 ms). The median (225 ms) and IQR (16 ms) better summarize the distribution because they are resistant to the outlier and right skewness.",exp:"Q1 = 217.5, Q3 = 233.5, IQR = 16. Lower fence = 217.5 - 24 = 193.5 ms; Upper fence = 233.5 + 24 = 257.5 ms. Since 295 > 257.5, it is a high outlier."}
+}
+};
+
+let teams=[], scores=[], active=0, used=new Set();
+
+function setupNames(){
+  const n=+document.getElementById('teamCount').value;
+  const div=document.getElementById('teamNames'); div.innerHTML='';
+  for(let i=0;i<n;i++){
+    const inp=document.createElement('input'); inp.className='input'; inp.placeholder='Team '+(i+1)+' name'; inp.id='tn'+i; inp.style.marginBottom='8px';
+    div.appendChild(inp);
+  }
+}
+document.getElementById('teamCount').addEventListener('input',setupNames);
+setupNames();
+
+function startGame(){
+  const n=+document.getElementById('teamCount').value;
+  teams=[]; scores=[];
+  for(let i=0;i<n;i++){ const v=document.getElementById('tn'+i).value.trim()||('Team '+(i+1)); teams.push(v); scores.push(0); }
+  document.getElementById('setup').style.display='none';
+  document.getElementById('game').style.display='block';
+  renderTeams(); renderBoard();
+}
+
+function renderTeams(){
+  const el=document.getElementById('teams'); el.innerHTML='';
+  teams.forEach((t,i)=>{
+    const d=document.createElement('div'); d.className='team'+(i===active?' active':'');
+    d.innerHTML=`<div class="name">${t}</div><div class="score">${scores[i]}</div>
+      <div style="margin-top:8px;display:flex;gap:6px;justify-content:center">
+        <button class="btn secondary" style="padding:4px 10px;font-size:12px" onclick="adj(${i},100)">+100</button>
+        <button class="btn secondary" style="padding:4px 10px;font-size:12px" onclick="adj(${i},-100)">-100</button>
+      </div>`;
+    el.appendChild(d);
+  });
+}
+function adj(i,delta){ scores[i]+=delta; renderTeams(); }
+
+function renderBoard(){
+  const b=document.getElementById('board'); b.innerHTML='';
+  CATEGORIES.forEach(cat=>{
+    const h=document.createElement('div'); h.className='colhead'; h.textContent=cat; b.appendChild(h);
+  });
+  for(let vi=0;vi<VALUES.length;vi++){
+    CATEGORIES.forEach(cat=>{
+      const v=VALUES[vi];
+      const cell=document.createElement('div'); cell.className='cell'; cell.textContent=v;
+      const key=cat+'|'+v;
+      if(used.has(key)) cell.classList.add('used');
+      cell.onclick=()=>{ if(!used.has(key)) openQ(cat,v); };
+      b.appendChild(cell);
+    });
+  }
+}
+
+let curCat,curVal,curQ,side=null;
+
+function openQ(cat,val){
+  curCat=cat; curVal=val; curQ=Q[cat][val];
+  if(Math.random()<0.2){
+    side=null;
+    document.getElementById('coinmodal').classList.add('show');
+    return;
+  }
+  side=null;
+  showQuestion();
+}
+
+function chooseSide(s){ side=s; document.getElementById('coinmodal').classList.remove('show'); showQuestion(); }
+function declineDouble(){ side=null; document.getElementById('coinmodal').classList.remove('show'); showQuestion(); }
+
+function showQuestion(){
+  const m=document.getElementById('modal');
+  let html=`<h2 style="color:var(--accent);margin-top:0">${curCat} - ${curVal}</h2>`;
+  html+=`<div class="qtext">${curQ.q}</div>`;
+  if(curQ.img){
+    let htmlImg='';
+    if(curQ.img==='segbar'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:6px">Preferred Lunch Option by Grade Level</div>
+        <svg width="380" height="175" viewBox="0 0 380 175">
+          <line x1="45" y1="20" x2="45" y2="120" stroke="#9aa3c7" stroke-width="1.5"/>
+          <text x="40" y="25" text-anchor="end" fill="#9aa3c7" font-size="10">100%</text>
+          <text x="40" y="73" text-anchor="end" fill="#9aa3c7" font-size="10">50%</text>
+          <text x="40" y="122" text-anchor="end" fill="#9aa3c7" font-size="10">0%</text>
+         
+          <rect x="70" y="20" width="60" height="20" fill="#f59e0b"/>
+          <text x="100" y="34" text-anchor="middle" fill="#000" font-size="10" font-weight="bold">20%</text>
+          <rect x="70" y="40" width="60" height="30" fill="#10b981"/>
+          <text x="100" y="59" text-anchor="middle" fill="#000" font-size="10" font-weight="bold">30%</text>
+          <rect x="70" y="70" width="60" height="50" fill="#3b82f6"/>
+          <text x="100" y="99" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">50%</text>
+          <text x="100" y="138" text-anchor="middle" fill="#fff" font-size="11">10th Grade</text>
+
+          <rect x="175" y="20" width="60" height="20" fill="#f59e0b"/>
+          <text x="205" y="34" text-anchor="middle" fill="#000" font-size="10" font-weight="bold">20%</text>
+          <rect x="175" y="40" width="60" height="30" fill="#10b981"/>
+          <text x="205" y="59" text-anchor="middle" fill="#000" font-size="10" font-weight="bold">30%</text>
+          <rect x="175" y="70" width="60" height="50" fill="#3b82f6"/>
+          <text x="205" y="99" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">50%</text>
+          <text x="205" y="138" text-anchor="middle" fill="#fff" font-size="11">11th Grade</text>
+
+          <rect x="280" y="20" width="60" height="20" fill="#f59e0b"/>
+          <text x="310" y="34" text-anchor="middle" fill="#000" font-size="10" font-weight="bold">20%</text>
+          <rect x="280" y="40" width="60" height="30" fill="#10b981"/>
+          <text x="310" y="59" text-anchor="middle" fill="#000" font-size="10" font-weight="bold">30%</text>
+          <rect x="280" y="70" width="60" height="50" fill="#3b82f6"/>
+          <text x="310" y="99" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">50%</text>
+          <text x="310" y="138" text-anchor="middle" fill="#fff" font-size="11">12th Grade</text>
+
+          <rect x="65" y="152" width="10" height="10" fill="#f59e0b"/><text x="80" y="161" fill="#fff" font-size="10">Salad Bar</text>
+          <rect x="150" y="152" width="10" height="10" fill="#10b981"/><text x="165" y="161" fill="#fff" font-size="10">Cold Sandwich</text>
+          <rect x="260" y="152" width="10" height="10" fill="#3b82f6"/><text x="275" y="161" fill="#fff" font-size="10">Hot Meal</text>
+        </svg>
+      </div>`;
+    } else if(curQ.img==='pettable'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:8px">Pet Ownership by Housing Type (n = 200)</div>
+        <table style="width:100%;border-collapse:collapse;color:#fff"><tr><th>Housing</th><th>Owns Pet</th><th>No Pet</th><th>Total</th></tr><tr><td>Apartment</td><td>36</td><td>84</td><td>120</td></tr><tr><td>House</td><td>48</td><td>32</td><td>80</td></tr><tr><td>Total</td><td>84</td><td>116</td><td>200</td></tr></table>
+      </div>`;
+    } else if(curQ.img==='spending'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:8px">Daily Customer Spending Summary (60 Days)</div>
+        <table style="width:100%;border-collapse:collapse;color:#fff"><tr><th>Statistic</th><th>Value</th></tr><tr><td>Sample Size (n)</td><td>60</td></tr><tr><td>Mean</td><td>$8.40</td></tr><tr><td>Median</td><td>$6.25</td></tr><tr><td>Minimum</td><td>$2.50</td></tr><tr><td>Maximum</td><td>$42.00</td></tr></table>
+      </div>`;
+    } else if(curQ.img==='battery'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:8px">Laptop Battery Life Five-Number Summary (n = 24)</div>
+        <table style="width:100%;border-collapse:collapse;color:#fff"><tr><th>Statistic</th><th>Value (hours)</th></tr><tr><td>Minimum</td><td>4.5</td></tr><tr><td>Q1</td><td>7.0</td></tr><tr><td>Median</td><td>8.5</td></tr><tr><td>Q3</td><td>9.5</td></tr><tr><td>Maximum</td><td>14.0</td></tr></table>
+      </div>`;
+    } else if(curQ.img==='reaction'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:8px">Participant Reaction Times (n = 9)</div>
+        <table style="width:100%;border-collapse:collapse;color:#fff"><tr><th>Participant</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr><tr><th>Time (ms)</th><td>210</td><td>215</td><td>220</td><td>222</td><td>225</td><td>230</td><td>232</td><td>235</td><td>295</td></tr></table>
+      </div>`;
+    } else if(curQ.img==='stemplot'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:6px">Resting Heart Rates of Athletes (n = 19)</div>
+        <pre style="color:#fff;text-align:left;display:inline-block;margin:0;font-size:14px">4 | 8 9\n5 | 0 2 4 5 6 8 9\n6 | 0 1 2 4 5 7 8\n7 | 0 2\n8 | 6\n\nKey: 5 | 2 = 52 bpm</pre>
+      </div>`;
+    } else if(curQ.img==='dotplot'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:6px">Free Throws Made Out of 10 Attempts (n = 25)</div>
+        <pre style="color:#fff;text-align:center;display:inline-block;margin:0;font-size:14px;line-height:1.2">            •        \n            • •      \n            • •      \n          • • • •    \n          • • • •    \n        • • • • •    \n•   •   • • • • •    \n-------------------\n2 3 4 5 6 7 8 9 10</pre>
+      </div>`;
+    } else if(curQ.img==='hist'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:6px">Online Order Delivery Times</div>
+        <svg width="380" height="175" viewBox="0 0 380 175">
+          <line x1="50" y1="125" x2="340" y2="125" stroke="#9aa3c7" stroke-width="2"/>
+          <line x1="50" y1="15" x2="50" y2="125" stroke="#9aa3c7" stroke-width="2"/>
+          <text x="15" y="75" fill="#9aa3c7" font-size="10" transform="rotate(-90 15,75)" text-anchor="middle">Frequency</text>
+         
+          <rect x="65" y="77" width="50" height="48" fill="#4cc9f0" stroke="#0a1024"/><text x="90" y="72" fill="#fff" font-size="10" text-anchor="middle">12</text>
+          <rect x="115" y="13" width="50" height="112" fill="#4cc9f0" stroke="#0a1024"/><text x="140" y="9" fill="#fff" font-size="10" text-anchor="middle">28</text>
+          <rect x="165" y="29" width="50" height="96" fill="#4cc9f0" stroke="#0a1024"/><text x="190" y="24" fill="#fff" font-size="10" text-anchor="middle">24</text>
+          <rect x="215" y="85" width="50" height="40" fill="#4cc9f0" stroke="#0a1024"/><text x="240" y="80" fill="#fff" font-size="10" text-anchor="middle">10</text>
+          <rect x="265" y="101" width="50" height="24" fill="#4cc9f0" stroke="#0a1024"/><text x="290" y="96" fill="#fff" font-size="10" text-anchor="middle">6</text>
+
+          <text x="65" y="140" fill="#fff" font-size="10" text-anchor="middle">10</text>
+          <text x="115" y="140" fill="#fff" font-size="10" text-anchor="middle">20</text>
+          <text x="165" y="140" fill="#fff" font-size="10" text-anchor="middle">30</text>
+          <text x="215" y="140" fill="#fff" font-size="10" text-anchor="middle">40</text>
+          <text x="265" y="140" fill="#fff" font-size="10" text-anchor="middle">50</text>
+          <text x="315" y="140" fill="#fff" font-size="10" text-anchor="middle">60</text>
+          <text x="190" y="162" fill="#9aa3c7" font-size="11" text-anchor="middle">Delivery Time (minutes)</text>
+        </svg>
+      </div>`;
+    } else if(curQ.img==='boxplot'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:6px">Commute Times by Route</div>
+        <svg width="390" height="165" viewBox="0 0 390 165">
+          <!-- Axis -->
+          <line x1="70" y1="125" x2="365" y2="125" stroke="#9aa3c7" stroke-width="2"/>
+          <text x="75" y="140" fill="#fff" font-size="10" text-anchor="middle">10</text>
+          <text x="131" y="140" fill="#fff" font-size="10" text-anchor="middle">20</text>
+          <text x="187" y="140" fill="#fff" font-size="10" text-anchor="middle">30</text>
+          <text x="243" y="140" fill="#fff" font-size="10" text-anchor="middle">40</text>
+          <text x="299" y="140" fill="#fff" font-size="10" text-anchor="middle">50</text>
+          <text x="355" y="140" fill="#fff" font-size="10" text-anchor="middle">60</text>
+          <text x="215" y="158" fill="#9aa3c7" font-size="11" text-anchor="middle">Commute Time (minutes)</text>
+
+          <!-- Route A: Min 15 (103), Q1 20 (131), Med 25 (159), Q3 30 (187), Max 35 (215) -->
+          <text x="15" y="39" fill="#fff" font-size="11" font-weight="bold">Route A</text>
+          <line x1="103" y1="28" x2="103" y2="42" stroke="#f5c542" stroke-width="2"/>
+          <line x1="103" y1="35" x2="131" y2="35" stroke="#f5c542" stroke-width="2"/>
+          <line x1="187" y1="35" x2="215" y2="35" stroke="#f5c542" stroke-width="2"/>
+          <line x1="215" y1="28" x2="215" y2="42" stroke="#f5c542" stroke-width="2"/>
+          <rect x="131" y="23" width="56" height="24" fill="#141b3d" stroke="#f5c542" stroke-width="2"/>
+          <line x1="159" y1="23" x2="159" y2="47" stroke="#4cc9f0" stroke-width="3"/>
+          <text x="103" y="18" fill="#9aa3c7" font-size="9" text-anchor="middle">15</text>
+          <text x="131" y="18" fill="#9aa3c7" font-size="9" text-anchor="middle">20</text>
+          <text x="159" y="18" fill="#4cc9f0" font-size="9" text-anchor="middle">25</text>
+          <text x="187" y="18" fill="#9aa3c7" font-size="9" text-anchor="middle">30</text>
+          <text x="215" y="18" fill="#9aa3c7" font-size="9" text-anchor="middle">35</text>
+
+          <!-- Route B: Min 10 (75), Q1 18 (120), Med 25 (159), Q3 38 (232), Max 55 (327) -->
+          <text x="15" y="94" fill="#fff" font-size="11" font-weight="bold">Route B</text>
+          <line x1="75" y1="83" x2="75" y2="97" stroke="#3ddc97" stroke-width="2"/>
+          <line x1="75" y1="90" x2="120" y2="90" stroke="#3ddc97" stroke-width="2"/>
+          <line x1="232" y1="90" x2="327" y2="90" stroke="#3ddc97" stroke-width="2"/>
+          <line x1="327" y1="83" x2="327" y2="97" stroke="#3ddc97" stroke-width="2"/>
+          <rect x="120" y="78" width="112" height="24" fill="#141b3d" stroke="#3ddc97" stroke-width="2"/>
+          <line x1="159" y1="78" x2="159" y2="102" stroke="#4cc9f0" stroke-width="3"/>
+          <text x="75" y="73" fill="#9aa3c7" font-size="9" text-anchor="middle">10</text>
+          <text x="120" y="73" fill="#9aa3c7" font-size="9" text-anchor="middle">18</text>
+          <text x="159" y="73" fill="#4cc9f0" font-size="9" text-anchor="middle">25</text>
+          <text x="232" y="73" fill="#9aa3c7" font-size="9" text-anchor="middle">38</text>
+          <text x="327" y="73" fill="#9aa3c7" font-size="9" text-anchor="middle">55</text>
+        </svg>
+      </div>`;
+    } else if(curQ.img==='mosaic'){
+      htmlImg=`<div class="imgbox">
+        <div style="font-size:13px;font-weight:700;color:#f5c542;margin-bottom:6px">Coffee Consumption by Shift Schedule (n = 250)</div>
+        <svg width="380" height="175" viewBox="0 0 380 175">
+          <!-- Day Shift (n=150, width 150) -->
+          <rect x="65" y="15" width="150" height="66" fill="#4cc9f0" stroke="#0a1024"/>
+          <text x="140" y="52" text-anchor="middle" fill="#000" font-size="11" font-weight="bold">55%</text>
+          <rect x="65" y="81" width="150" height="54" fill="#9aa3c7" stroke="#0a1024"/>
+          <text x="140" y="112" text-anchor="middle" fill="#000" font-size="11" font-weight="bold">45%</text>
+          <text x="140" y="150" text-anchor="middle" fill="#fff" font-size="11">Day Shift (n = 150)</text>
+
+          <!-- Night Shift (n=100, width 100) -->
+          <rect x="215" y="15" width="100" height="78" fill="#4cc9f0" stroke="#0a1024"/>
+          <text x="265" y="58" text-anchor="middle" fill="#000" font-size="11" font-weight="bold">65%</text>
+          <rect x="215" y="93" width="100" height="42" fill="#9aa3c7" stroke="#0a1024"/>
+          <text x="265" y="118" text-anchor="middle" fill="#000" font-size="11" font-weight="bold">35%</text>
+          <text x="265" y="150" text-anchor="middle" fill="#fff" font-size="11">Night Shift (n = 100)</text>
+
+          <rect x="85" y="160" width="10" height="10" fill="#4cc9f0"/><text x="100" y="169" fill="#fff" font-size="10">Drinks Coffee</text>
+          <rect x="200" y="160" width="10" height="10" fill="#9aa3c7"/><text x="215" y="169" fill="#fff" font-size="10">Does Not Drink Coffee</text>
+        </svg>
+      </div>`;
+    }
+    html+=htmlImg;
+  }
+  if(curQ.type==='mcq'||curQ.type==='vocab'){
+    const perm=[0,1,2,3].sort(()=>Math.random()-0.5);
+    window._perm=perm;
+    window._correctPos=perm.indexOf(curQ.ans);
+    html+=`<div class="opts">`;
+    perm.forEach((orig,i)=>{ html+=`<div class="opt" onclick="answerMC(${i})">${String.fromCharCode(65+i)}. ${curQ.opts[orig]}</div>`; });
+    html+=`</div>`;
+  } else if(curQ.type==='tf'){
+    html+=`<div class="tfrow"><button class="btn" onclick="answerTF(true)">True</button><button class="btn" onclick="answerTF(false)">False</button></div>`;
+  } else {
+    html+=`<div style="color:var(--muted)">Free response / calculation. Team answers aloud. Click Reveal Answer.</div>`;
+    html+=`<button class="btn" style="margin-top:10px" onclick="reveal()">Reveal Answer</button>`;
+  }
+  const correctDisplay = (curQ.type==='mcq'||curQ.type==='vocab') ? curQ.opts[curQ.ans] : curQ.ans;
+  html+=`<div class="answer" id="ansbox"><strong>Answer:</strong> ${correctDisplay}<br><br><strong>Explanation:</strong> ${curQ.exp}</div>`;
+  html+=`<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn secondary" onclick="markCorrect()">Mark Correct</button>
+    <button class="btn secondary" onclick="markWrong()">Mark Wrong</button>
+    <button class="btn danger" onclick="closeModal()">Close</button>
+  </div>`;
+  document.getElementById('qcontent').innerHTML=html;
+  m.classList.add('show');
+}
+
+function answerMC(i){
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(o=>o.style.pointerEvents='none');
+  if(i===window._correctPos) opts[i].classList.add('correct');
+  else { opts[i].classList.add('wrong'); opts[window._correctPos].classList.add('correct'); }
+  document.getElementById('ansbox').classList.add('show');
+}
+function answerTF(val){ document.getElementById('ansbox').classList.add('show'); }
+function reveal(){ document.getElementById('ansbox').classList.add('show'); }
+
+function markCorrect(){
+  const base=curVal;
+  if(side){
+    const coin=document.getElementById('coinanim');
+    document.getElementById('coinmodal').classList.add('show');
+    const flip=Math.random()<0.5?'H':'T';
+    coin.classList.add('flip');
+    setTimeout(()=>{
+      coin.textContent=flip==='H'?'H':'T';
+      coin.classList.remove('flip');
+      const win = side===flip;
+      setTimeout(()=>{
+        document.getElementById('coinmodal').classList.remove('show');
+        scores[active]+= win? base*2 : 0;
+        finalizeQ();
+      },1600);
+    },1200);
+  } else {
+    scores[active]+=base;
+    finalizeQ();
+  }
+}
+function markWrong(){ finalizeQ(); }
+
+function finalizeQ(){
+  used.add(curCat+'|'+curVal);
+  side=null;
+  document.getElementById('modal').classList.remove('show');
+  renderTeams(); renderBoard();
+  active=(active+1)%teams.length;
+  renderTeams();
+}
+
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+function resetGame(){ location.reload(); }
+</script>
+</body>
+</html>
